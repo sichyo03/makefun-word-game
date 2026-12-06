@@ -42,7 +42,8 @@ warm — five real links, each one letter from the last.
 - Heat: starts 62, max 100, cools 1.05/second.
 - A forged word returns 7 heat plus the changed letter's value.
 - A rejected attempt costs 4 heat and breaks the streak.
-- A hint costs 8 heat and always names a word the forge accepts.
+- A hint costs 8 heat and always names a word the forge accepts,
+  preferring one that keeps the chain finishable when one exists.
 - Letter values are Scrabble-style: common letters 1, rare up to 10.
 - Streak multiplier: +10% per unbroken link, capped at +100%.
 - Ember letters: three a day, drawn from mid/high-value letters;
@@ -59,7 +60,7 @@ chain is always forgeable.
 
 ## Word list (game/src/words.js)
 
-1450 common English words of three to seven letters, stored as
+1778 common English words of three to seven letters, stored as
 space-separated strings. The same list gates forging and powers
 the hint bellows, so a hint is always a word the forge will accept.
 One-edit-apart is checked exactly: same length with one differing

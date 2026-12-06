@@ -16,7 +16,7 @@ starts at 62 heat and cools at 1.05 heat per second. Each turn
 you type a word and press ENTER. The word must differ from the
 word on the anvil by exactly one letter — swap one letter, add
 one, or take one away — it must be a word the forge knows (its
-list holds 1450 common English words of three to seven letters),
+list holds 1778 common English words of three to seven letters),
 and it must not already be in your chain. A forged word is one
 link; eight links win the run. At zero heat the forge is cold and
 the run ends where it stands.
@@ -176,7 +176,7 @@ know. Four failure modes, four habits:
 - Already in the chain: the chain is printed under the anvil.
   Glance at it before reusing a comfortable word — the
   comfortable word is usually the one you forged two links ago.
-- Not a word the forge knows: the list is 1450 common words.
+- Not a word the forge knows: the list is 1778 common words.
   Your vocabulary is bigger. Scrabble words, plurals the list
   does not carry, and clever obscurities will be refused. Play
   everyday words: the kind a child reads aloud. If a word
@@ -233,8 +233,9 @@ Hunting rules:
 Pressing TAB asks the bellows for a hint: it names a legal next
 word — always one the forge will accept, because the bellows
 search the same list — and charges 8 heat. The word it names is
-chosen at random from the legal moves, so a hint guarantees
-survival, not quality.
+chosen at random from the legal moves that keep the chain
+finishable (when one exists), so a hint guarantees survival,
+not quality.
 
 Spend a hint when:
 
@@ -258,9 +259,10 @@ Do not spend a hint when:
 - Heat is under 20 and you can see any legal word at all. The
   8-heat charge plus the seconds to read the hint can end the
   run before you type it.
-- You are hunting score. The bellows name a random legal word,
-  often a plain one. A hint keeps the chain alive; it does not
-  find the ember word or the rare-letter swap. Use hints to
+- You are hunting score. The bellows name a random legal word
+  that keeps the chain finishable, often a plain one. A hint
+  keeps the chain alive; it does not find the ember word or
+  the rare-letter swap. Use hints to
   survive, never to optimise.
 - The streak is long and the word you are unsure about is a
   guess. A hint preserves the streak (asking is not a refusal);
@@ -423,7 +425,7 @@ Eight links is a deliberate length: long enough for a route to
 have a beginning, a middle, and a landing; short enough that a
 run fits in a coffee break and a cold forge never wastes more
 than a couple of minutes. The word list is deliberately small
-and common — 1450 everyday words — so that refusals teach the
+and common — 1778 everyday words — so that refusals teach the
 player the forge's vocabulary instead of ambushing them with
 obscurities, and so that the hint bellows, which search the
 same list, can never name a word the forge would refuse. The
