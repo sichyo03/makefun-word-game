@@ -123,6 +123,29 @@ function changedLetter(a, b) {
   return 'e';
 }
 
+// Can the chain still be finished from `word`? Depth-first search
+// for the links still needed, stopping at the first full route.
+// A hint that strands the chain is worse than no hint — the player
+// paid heat for it — so the bellows only whisper words this check
+// passes whenever one exists. The node budget only guards against
+// a pathological search; running out of budget counts as passable,
+// never as a trap, so an unproven word is not excluded.
+function canFinish(word, used, linksDone) {
+  if (linksDone >= GAME.chainTarget) return true;
+  let budget = 50000;
+  function search(current, seen, done) {
+    if (done >= GAME.chainTarget) return true;
+    if (budget-- <= 0) return true;
+    for (const next of nextWords(current, seen)) {
+      seen.add(next);
+      if (search(next, seen, done + 1)) return true;
+      seen.delete(next);
+    }
+    return false;
+  }
+  return search(word, used, linksDone);
+}
+
 function askHint() {
   const options = nextWords(state.current, state.used);
   if (options.length === 0) {
@@ -131,8 +154,15 @@ function askHint() {
     say(state.message);
     return;
   }
+  // Prefer moves that keep the round winnable, then moves with any
+  // onward step; whisper a stranding word only when nothing better
+  // exists. The pick stays random within the best pool, so a hint
+  // still guarantees survival, not quality.
+  const safe = options.filter((w) => canFinish(w, new Set([...state.used, w]), state.links + 1));
+  const alive = safe.length > 0 ? safe : options.filter((w) => nextWords(w, new Set([...state.used, w])).length > 0);
+  const pool = alive.length > 0 ? alive : options;
   state.heat -= GAME.heatHint;
-  state.hint = options[Math.floor(state.rng() * options.length) % options.length];
+  state.hint = pool[Math.floor(state.rng() * pool.length) % pool.length];
   state.message = `The bellows whisper: try "${state.hint}" (−${GAME.heatHint} heat).`;
   state.messageKind = 'hint';
   say(state.message);

@@ -168,7 +168,67 @@ const WORD_TEXT = [
   'yaws yeas yeps yets yews yins yips zags zaps zeds zees ' +
   'zens zigs zips zits zoos child house reads feels seems waits ' +
   'sends kills draws houses mouse horse curse acorn mousse bass spends ' +
-  'course nurse purse',
+  'course nurse purse ',
+  // Third tranche of common neighbours, same reason: the last
+  // everyday words one letter from a forge word (call from all,
+  // does from dogs, live from love, she from the) forge instead
+  // of being refused as unknown. The last seven are bridges:
+  // sign/sigh join the -ight cluster (sin -> sign -> sigh ->
+  // sight), sell/self join elf/elk/elm, muse joins use/used/user,
+  // flour joins floor (four -> flour -> floor), knew joins knee.
+  'call does down for live made read real said seem she try ' +
+  'turn went were where your sign sigh sell self muse flour knew ' +
+  // Fourth tranche of common neighbours, same reason: everyday
+  // words one letter from a forge word (baby from bay, bath from
+  // bat, beer from bee, food from foot, hint from hit) forge
+  // instead of being refused as unknown. Every word here is one
+  // edit from a word the forge already knew, so each is
+  // reachable mid-chain and none is isolated.
+  'along been being below goes going him able acid aged army atom baby base bath beer belt bend best bill born boss bowl bulk bush busy cage calm cash ' +
+  'cell cent club code cope copy cost crew crop data dawn dead deal dean deep deny dial diet dirt disk doll dose draw drew drug dude dull earn ease east ' +
+  'ever fade fail fall fate feed feel fell felt file fill fine firm flag flaw flew flex flip foam focal foil folk fond font food fork form fort foul fund ' +
+  'gala gate gaze gene gift glad glove glue golf grab grace grade grant graph grid grin grip guilt hall halt hang harm hart haul heal heir hell helm herb ' +
+  'hero hide high hint hive hoard hole holy honey hood hoof hope host huge hull hunt hurt jail join keen kiss kite knit lace lack lady lamp lane laser lash ' +
+  'late latin latter lawn layer lazy lean left lend lens lick limb lime link liter liver loaf loan loom loop loose loot loss loud lover luck lung lure lurk ' +
+  // Fifth tranche of common neighbours, same reason: everyday
+  // words one letter from a forge word (blue from glue, both from
+  // bath, every from ever, place from lace) forge instead of
+  // being refused as unknown. Every word here is one edit from a
+  // word the forge already knew, so each is reachable mid-chain.
+  'blue both every over place their desk drop easy else film fuel full grit guild gulf half halo hello help heron hover hurl hype ideal jeep joint keep kick learn letter lever local lower lush lute ',
+  // Sixth tranche of common neighbours, same reason: everyday
+  // words one letter from a forge word (very from every, idea
+  // from ideal, level from lever, loyal from local) forge
+  // instead of being refused as unknown. Each is one edit from
+  // a word the forge already knew, so each is reachable mid-chain.
+  'very idea level loyal ' +
+  // Seventh tranche of common neighbours, same reason: everyday
+  // words one letter from a forge word (peer from pear, cover
+  // from over, never from ever, royal from loyal) forge instead
+  // of being refused as unknown. Each is one edit from a word
+  // the forge already knew, so each is reachable mid-chain;
+  // civic also joins civil, which had no neighbour before.
+  'peer seer ideas moral civic never sever fever cover fairy hairy airy wiry ideals levers lovers hovers overs royal ' +
+  // Eighth tranche of common neighbours, same reason: everyday
+  // words one letter from a forge word (peers from peer, dairy
+  // from fairy, peel from peer, speed from seed) forge instead
+  // of being refused as unknown. Each is one edit from a word
+  // the forge already knew, so each is reachable mid-chain.
+  'peers seers morals civics severs fevers covers royals dairy peel peek weep seep beep cheep deed heed reed weed speed steed ' +
+  // Ninth tranche of common neighbours, same reason: everyday
+  // words one letter from a forge word (peels from peel, speeds
+  // from speed, creep from cheep, greed from reed) forge instead
+  // of being refused as unknown. Each is one edit from a word
+  // the forge already knew, so each is reachable mid-chain.
+  'peels peeks weeps seeps beeps cheeps deeds heeds reeds weeds speeds steeds creep breed creed greed ' +
+  // Tenth tranche of common neighbours, same reason: everyday
+  // words one letter from a forge word (bleed from breed, green
+  // from greed, seen from seed, blend from blind, rainy from
+  // rain, daily from dairy) forge instead of being refused as
+  // unknown. Each is one edit from a word the forge already
+  // knew, so each is reachable mid-chain. Dubious forms stay
+  // out (nevers, gleed, seens, peen, steepy, greeds).
+  'bleed freed tweed creeps breeds creeds greedy needy seedy weedy speedy blend plead pleads green seen teen teens keens weepy sleepy creepy beefy leafy meaty steamy grainy brainy rainy daily fairly',
 ];
 
 export const WORDS = [...new Set(WORD_TEXT.join('').split(' ').filter(Boolean))];
