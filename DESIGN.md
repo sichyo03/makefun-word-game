@@ -28,10 +28,10 @@ the streak, and the forge always tells you why it refused.
 - Every forged word is one link. Forge 8 links to win.
 - The forge cools every second. Forged words stoke the heat;
   rare letters (J Q X Z K) stoke it hotter and score more.
-- Three ember letters a day double any word that uses them.
+- Three ember letters a day double a word that newly uses them.
 - An unbroken streak raises your multiplier. A wrong word
   costs heat and breaks the streak — read the forge's reply.
-- Stuck? Press H for a hint (−8 heat). Type, then ENTER to forge.
+- Type a word, ENTER forges. TAB hints (−8 heat), ESC restarts.
 
 Worked example on the title screen: cold → cord → card → ward →
 warm — five real links, each one letter from the last.
@@ -59,7 +59,7 @@ chain is always forgeable.
 
 ## Word list (game/src/words.js)
 
-746 common English words of three to seven letters, stored as
+1450 common English words of three to seven letters, stored as
 space-separated strings. The same list gates forging and powers
 the hint bellows, so a hint is always a word the forge will accept.
 One-edit-apart is checked exactly: same length with one differing

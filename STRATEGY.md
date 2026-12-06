@@ -16,7 +16,7 @@ starts at 62 heat and cools at 1.05 heat per second. Each turn
 you type a word and press ENTER. The word must differ from the
 word on the anvil by exactly one letter — swap one letter, add
 one, or take one away — it must be a word the forge knows (its
-list holds 746 common English words of three to seven letters),
+list holds 1450 common English words of three to seven letters),
 and it must not already be in your chain. A forged word is one
 link; eight links win the run. At zero heat the forge is cold and
 the run ends where it stands.
@@ -176,7 +176,7 @@ know. Four failure modes, four habits:
 - Already in the chain: the chain is printed under the anvil.
   Glance at it before reusing a comfortable word — the
   comfortable word is usually the one you forged two links ago.
-- Not a word the forge knows: the list is 746 common words.
+- Not a word the forge knows: the list is 1450 common words.
   Your vocabulary is bigger. Scrabble words, plurals the list
   does not carry, and clever obscurities will be refused. Play
   everyday words: the kind a child reads aloud. If a word
@@ -230,7 +230,7 @@ Hunting rules:
 
 ## When to spend a hint
 
-Pressing H asks the bellows for a hint: it names a legal next
+Pressing TAB asks the bellows for a hint: it names a legal next
 word — always one the forge will accept, because the bellows
 search the same list — and charges 8 heat. The word it names is
 chosen at random from the legal moves, so a hint guarantees
@@ -247,11 +247,11 @@ Spend a hint when:
   immediately.
 - You suspect a dead end. If no legal move exists, the bellows
   say so — and that answer is free: the heat charge only lands
-  when a hint is actually given. Probing with H on a word you
+  when a hint is actually given. Probing with TAB on a word you
   fear is stranded costs nothing if you are right, and 8 heat
   if you are wrong. (Knowing you are stranded does not save
-  the run, but it stops you wasting the remaining heat on
-  guesses.)
+  the run, but it tells you to press ESC and re-deal at once
+  instead of wasting the remaining heat on guesses.)
 
 Do not spend a hint when:
 
@@ -309,9 +309,11 @@ How to stay out:
   links remain to survive.
 
 If you do land on a dead end, the run is over — there is no
-undo. The bellows will confirm it for free. Let the forge cool
-with dignity and press R: the same daily forge is dealt again,
-and now you know where its cul-de-sac is.
+undo. The bellows will confirm it for free. Press ESC: the
+round is abandoned, the same daily forge is dealt again, and
+now you know where its cul-de-sac is. (ESC works any time in
+a round, not only at a dead end — but it forfeits the chain
+and the score, so spend it only when the run is truly spent.)
 
 ## Route planning: the whole chain at a glance
 
@@ -375,7 +377,7 @@ Consequences worth knowing:
   letters, both on links five or later. This trains route
   planning — you must hold the embers back while the
   multiplier grows.
-- The no-hint drill: win without pressing H. Then win again
+- The no-hint drill: win without pressing TAB. Then win again
   allowing exactly one hint, and notice where you spent it.
   The gap between those runs is your hint judgement.
 - The rehearsal drill: play the daily forge twice. First run,
@@ -421,7 +423,7 @@ Eight links is a deliberate length: long enough for a route to
 have a beginning, a middle, and a landing; short enough that a
 run fits in a coffee break and a cold forge never wastes more
 than a couple of minutes. The word list is deliberately small
-and common — 746 everyday words — so that refusals teach the
+and common — 1450 everyday words — so that refusals teach the
 player the forge's vocabulary instead of ambushing them with
 obscurities, and so that the hint bellows, which search the
 same list, can never name a word the forge would refuse. The
@@ -435,7 +437,8 @@ one. Fairness first, then pressure, then score.
 - Heat 62 → 100 max, cooling 1.05/second. Forged word refunds
   7 + changed letter's value.
 - Refusal: −4 heat, streak reset. Hint: −8 heat, always legal,
-  random quality. Dead-end probe with H: free.
+  random quality. Dead-end probe with TAB: free. ESC restarts
+  the round (same daily forge re-dealt).
 - Score = letter sum × streak multiplier × 2 if an ember
   letter is newly introduced.
 - Multiplier: ×1.0 on link one, +0.1 per unbroken link, ×1.7
