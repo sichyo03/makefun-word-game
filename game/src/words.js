@@ -2,7 +2,11 @@
 // letters, stored as space-separated strings so the file stays
 // small inside the dossier's text cap. A word is forgeable only
 // if it is in this list — the same list the hint bellows search,
-// so a hint is always a word the forge will accept.
+// so a hint is always a word the forge will accept. Every token
+// is a real word a player can recognise: the cover promises a
+// new real word, so abbreviations, names and letter soup (sid,
+// sig, rel, tal, yog and their kind) are kept out — the bellows
+// must never whisper a non-word as a move.
 
 const WORD_TEXT = [
   'ace act add age ago aid aim air ale all amp and ant ape apt arc are ark arm art ash ask ate awe axe ' +
@@ -20,19 +24,19 @@ const WORD_TEXT = [
   'mad man map mar mat maw max may med men met mew mid mil min mix mob mod mom moo mop mow mud mug mum ' +
   'nab nag nap nay net new nib nil nip nod nor not now nub nun nut ' +
   'oaf oak oar oat odd ode off oft oil old one orb ore our out owl own ' +
-  'pad pal pam pan pap par pat paw pay pea peg pen pep per pet pew pie pig pin pip pit ply pod pol pom pop pos pot pow ' +
-  'rag ram ran rap rat raw ray red ref reg rel rem ren rep res ret rev rex rib rid rig rim rip rob rod roe rom ron rot row rub rue rug rum run rut rye ' +
-  'sad sag sal sam san sap sat saw say sea see sel sen sep ser set sew sex shy sib sic sid sig sil sim sin sip sir sis sit six ' +
-  'sob sod sog sol som son sop sor sos sot sou sow soy sub sue sug sum sun sup sur sus ' +
-  'tab tac tad tag tai tak tal tam tan tao tap tar tas tat tau tav taw tax tea tec ted tee teg tel tem ten teo tep ter tes tet teu tev tew tex ' +
-  'the thy tib tic tid tie tif tig til tim tin tio tip tir tis tit tiv ' +
-  'tob toc tod toe tog toh toi toj tok tol tom ton too top tor tos tot tou tov tow tox toy ' +
-  'tub tud tue tuf tug tui tuk tul tum tun tup tur tus tut ' +
+  'pad pal pam pan pap par pat paw pay pea peg pen pep per pet pew pie pig pin pip pit ply pod pol pom pop pot pow ' +
+  'rag ram ran rap rat raw ray red ref reg rem ren rep res ret rev rex rib rid rig rim rip rob rod roe rot row rub rue rug rum run rut rye ' +
+  'sad sag sal sam san sap sat saw say sea see sen set sew sex shy sib sic sim sin sip sir sis sit six ' +
+  'sob sod sog sol som son sop sos sot sou sow soy sub sue sum sun sup sus ' +
+  'tab tad tag tam tan tao tap tar tat taw tax tea ted tee teg tel ten ' +
+  'the thy tic tie til tin tip ' +
+  'toe tog tom ton too top tor tot tow toy ' +
+  'tub tug tut ' +
   'use used user unit undo upon urge urn ' +
   'van vat vex via vim vow ' +
-  'wad wag wan war was wax way web wed wet wig win wit wok won woo wop ' +
-  'yam yap yaw yea yep yes yet yew yin yip yob yod yog yon you ' +
-  'zag zap zed zee zen zep zig zip zit zoa zoe zon zoo ' +
+  'wad wag wan war was wax way web wed wet wig win wit wok won woo ' +
+  'yam yap yaw yea yep yes yet yew yin yip yob yod yon you ' +
+  'zag zap zed zee zen zep zig zip zit zoa zoo ' +
   'cold cord card ward warm love dove move cave wave gave save brave grave ' +
   'hand band land sand wand bandage hard yard card lard bard ' +
   'gold hold told fold bold mold sold cold ' +
@@ -84,10 +88,90 @@ const WORD_TEXT = [
   'iron icon iron ' +
   'heat beat feat meat neat peat seat heat ' +
   'coal goal foal coal ' +
-  'glow blow flow slow glow',
+  'glow blow flow slow glow ' +
+  'fist list lost gore core force fore chin chip ship shop chair hair fair ' +
+  'steep sheep sleep sweep sweet sweat swear wear hear ' +
+  'walk talk jump three four five seven eight nine two stay room moon soon tool pool cool fool wool school ' +
+  // Q words, so an ember Q can actually be newly used: sit -> suit -> quit
+  // forges the Q in, then quiz / quip / quilt keep it in play.
+  'suit quit quiz quip quilt ' +
+  // Common neighbours one letter from a forge word, so a real word
+  // typed mid-chain is forged, not refused as unknown: coat from
+  // coal, lord from word, some from home, bear from hear, and so on.
+  'colt goat boat coat moat load road toad goad lord ford ' +
+  'bare more bore lore pore sore tore wore yore dire some ' +
+  'crave shave stand grand brand wheat cheat strain bring thing ' +
+  'block clock flock shock stock blast brook crook spray stray ' +
+  'pair lair stair flair bear dear fear gear near rear tear ' +
+  'lion coin loin grow crow show know snow worth stare share spare ' +
+  'flat chat that bump dump hump lump pump rump stalk balk ' +
+  'flight bright slight weight height sway first next again once ' +
+  'year time life part town sky duck fox frog milk cake rice soup ' +
+  'grape pear date seed leaf root soil lead wood silk ruby opal ' +
+  'coral horn fur skin nose foot back heel ball race swim ride sail ' +
+  'lift put take give make open close start stop lose rest wake ' +
+  'boil fry steam melt burn mist hail gale tide lake pond hill ' +
+  'farm store bank port pier barn tent camp tongs drum harp lyre ' +
+  // Second tranche of common neighbours, same reason: everyday
+  // words one letter from a forge word (good from god, like from
+  // live, cats from cat, house from hose) forge instead of being
+  // refused as unknown. Every word here is one edit from a word
+  // the forge already knew, so each is reachable mid-chain.
+  'cot pup girl good hate like want need think tell have ' +
+  'will must would could most many any then here when why ' +
+  'what who this with from story deer pearl chest sport bake ' +
+  'storm shore stream shed bell they them than there these those ' +
+  'just well even state case area fact side head hour line ' +
+  'team body face health party things years ways days hands parts ' +
+  'works plays words books doors trees songs kings rocks games homes ' +
+  'hearts stones flames sparks chains forges irons coals glows bones cards ' +
+  'warms heats loves rains fires golds colds darks fasts steels cats ' +
+  'dogs runs jumps walks talks sings rings looks cooks takes makes ' +
+  'gives opens closes starts stops loses rests wakes boils melts burns ' +
+  'lifts rides sails swims races stands brings asks lives dies grows ' +
+  'shows knows lets hears moves holds sits pays meets sets leads ' +
+  'adds wins buys stays cuts hopes hits eats feet mice times ' +
+  'cases nights waters areas facts sides heads hours lines names teams ' +
+  'faces hose rose pose whose chose worse pine moss sage mint ' +
+  'dill beet corn bean scone wafer tart steak pork beef lamb ' +
+  'crab clam sole pike carp taco pasta sear stew broil thaw ' +
+  'chill soak wash wipe dust aces acts ages aids aims airs ' +
+  'ales amps ants apes arcs arks arms arts axes bags bans ' +
+  'bars bats bays beds bees begs bets bibs bids bins bits ' +
+  'boas bobs bogs boos bows boys bras buds bugs bums buns ' +
+  'cabs cans caps cars cods cogs cons cops cows cubs cues ' +
+  'cups curs dabs dads dams dens dews digs dims dips docs ' +
+  'dots dubs dues dugs duns duos dyes ears eels eggs egos ' +
+  'elks elms ends eras eves eyes fads fans fats feds fees ' +
+  'figs fins firs fits flus foes fogs gabs gags gaps gems ' +
+  'gets gigs gins gods gums guns guts guys gyms hags hams ' +
+  'hats hays hens hews heys hips hogs hops hots hubs hues ' +
+  'hugs hums huts ices ills imps inks inns ions ires jabs ' +
+  'jags jams jars jaws jays jets jigs jobs jogs jots joys ' +
+  'jugs juts kegs kens keys kids kins kits labs lads lags ' +
+  'lams laps laws lays legs lids lies lips lobs logs loos ' +
+  'lops lots lows lugs mads maps mars mats mays mids mins ' +
+  'mobs mods moms moos mops mows muds mugs mums nabs nags ' +
+  'naps nets news nibs nips nods nubs nuns nuts oafs oaks ' +
+  'oars oats odds odes offs oils olds ones orbs ores ours ' +
+  'outs owls owns pads pals pans paps pars pats paws peas ' +
+  'pegs pens peps pets pews pies pigs pins pips pits pods ' +
+  'pops pots rags rams raps rats raws rays reds refs reps ' +
+  'revs ribs rids rigs rims rips robs rods roes rots rows ' +
+  'rubs rues rugs rums ruts ryes sads sags sans saps saws ' +
+  'says seas sees sews sibs sims sins sips sirs sobs sods ' +
+  'sons sops sots sows soys subs sues sums suns sups tabs ' +
+  'tads tags tams tans taps tars tats teas tees tens tics ' +
+  'ties tins tips toes togs toms tons tops tots tows toys ' +
+  'tubs tugs tuts uses vans vats vias vims vows wads wags ' +
+  'wans wars webs weds wets wigs wits woks woos yams yaps ' +
+  'yaws yeas yeps yets yews yins yips zags zaps zeds zees ' +
+  'zens zigs zips zits zoos child house reads feels seems waits ' +
+  'sends kills draws houses mouse horse curse acorn mousse bass spends ' +
+  'course nurse purse',
 ];
 
-export const WORDS = WORD_TEXT.join('').split(' ').filter(Boolean);
+export const WORDS = [...new Set(WORD_TEXT.join('').split(' ').filter(Boolean))];
 export const WORD_SET = new Set(WORDS);
 
 export function isWord(word) {

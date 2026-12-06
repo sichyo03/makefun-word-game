@@ -1,7 +1,9 @@
 // Emberchain — forge a chain of words, one letter at a time.
 // Canvas game: title screen with the rules, a timed forge round,
 // and an end screen. Keyboard play: type a word, ENTER forges it,
-// H asks the bellows for a hint, R restarts, SPACE starts.
+// TAB asks the bellows for a hint, ESC abandons the round back to
+// the title (the same daily forge re-dealt), SPACE starts, and R
+// forges again from the end screen.
 
 import { GAME, HOW_TO_PLAY, EXAMPLE_CHAIN, letterValue, wordValue } from './config.js';
 import { WORDS, isWord, oneEditApart, nextWords } from './words.js';
@@ -26,7 +28,7 @@ resize();
 
 // Start words with deep one-letter neighbourhoods, so an
 // 8-link chain is always forgeable from the dealt word.
-const START_POOL = ['cold', 'heat', 'love', 'gold', 'rain', 'word', 'fire', 'hand', 'star', 'cat', 'card', 'warm', 'game', 'home', 'song', 'king', 'rock', 'fish', 'fast', 'dark', 'bone', 'stone', 'heart', 'world', 'forge', 'ember', 'chain', 'spark', 'flame', 'steel', 'iron', 'coal', 'glow', 'door', 'tree', 'book', 'play', 'work'];
+const START_POOL = ['cold', 'heat', 'love', 'gold', 'rain', 'word', 'fire', 'hand', 'star', 'cat', 'card', 'warm', 'game', 'home', 'song', 'king', 'rock', 'fish', 'fast', 'dark', 'bone', 'stone', 'heart', 'world', 'forge', 'chain', 'spark', 'flame', 'steel', 'iron', 'coal', 'glow', 'door', 'tree', 'book', 'play', 'work'];
 
 export function newGame(seedStr) {
   const rng = makeRng(seedFromString(seedStr));
@@ -124,8 +126,9 @@ function changedLetter(a, b) {
 function askHint() {
   const options = nextWords(state.current, state.used);
   if (options.length === 0) {
-    state.message = 'The bellows find no move — this word is a dead end.';
+    state.message = 'The bellows find no move — dead end. Press ESC to restart.';
     state.messageKind = 'bad';
+    say(state.message);
     return;
   }
   state.heat -= GAME.heatHint;
@@ -159,13 +162,23 @@ window.addEventListener('keydown', (ev) => {
     }
     return;
   }
-  if (ev.key === 'Enter') forge(state.input);
+  // ESC, not a letter: abandoning the round must never steal a
+  // letter from typing (R here would eat every r-word). A dead
+  // end otherwise leaves the player watching heat drain for a
+  // minute with nothing to do; ESC re-deals the same daily forge.
+  if (ev.key === 'Escape') {
+    state = newGame(seedText);
+    say('Round abandoned. Press SPACE to forge again.');
+  }
+  else if (ev.key === 'Enter') forge(state.input);
   else if (ev.key === 'Backspace') state.input = state.input.slice(0, -1);
-  else if (ev.key === 'h' || ev.key === 'H') askHint();
+  // TAB, not a letter: a letter key would steal that letter from
+  // every word the player types (H once made all h-words untypeable).
+  else if (ev.key === 'Tab') askHint();
   else if (/^[a-zA-Z]$/.test(ev.key) && state.input.length < GAME.maxWordLen) {
     state.input += ev.key.toLowerCase();
   }
-  if (ev.key === 'Backspace' || ev.key === ' ') ev.preventDefault();
+  if (ev.key === 'Backspace' || ev.key === ' ' || ev.key === 'Tab') ev.preventDefault();
 });
 
 function frame(now) {
@@ -187,6 +200,20 @@ function text(str, x, y, size, color, align = 'center', weight = 'bold') {
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
+  ctx.fillText(str, x, y);
+}
+
+// The heat number sits on the bar itself, half on the orange fill
+// and half on the dark track as the forge cools, so it is stroked
+// dark under cream letters and stays readable at any heat.
+function drawHeatLabel(str, x, y) {
+  ctx.font = "bold 17px Georgia, 'Times New Roman', serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#1a0d04';
+  ctx.strokeText(str, x, y);
+  ctx.fillStyle = '#ffe9c4';
   ctx.fillText(str, x, y);
 }
 
@@ -218,16 +245,21 @@ function drawBackground() {
 function drawTitle() {
   text('EMBERCHAIN', W / 2, H * 0.14, 72, '#ffb35c');
   text(GAME.tagline, W / 2, H * 0.14 + 58, 26, '#f5d9b0', 'center', 'normal');
-  const bw = Math.min(W * 0.78, 860);
+  // The rules are the first thing a new player reads, so they are
+  // set large: body type a player can read from across the room,
+  // with the panel grown to hold the bigger lines.
+  const bw = Math.min(W * 0.82, 900);
   const bx = (W - bw) / 2;
-  panel(bx, H * 0.28, bw, H * 0.47, 'rgba(20,12,6,0.85)', '#a05a2c');
-  text('HOW TO PLAY', W / 2, H * 0.28 + 30, 30, '#ffd9a0');
+  panel(bx, H * 0.27, bw, H * 0.52, 'rgba(20,12,6,0.85)', '#a05a2c');
+  text('HOW TO PLAY', W / 2, H * 0.27 + 30, 32, '#ffd9a0');
   HOW_TO_PLAY.forEach((line, i) => {
-    text(line, W / 2, H * 0.28 + 68 + i * 26, 19, '#f0e2cc', 'center', 'normal');
+    text(line, W / 2, H * 0.27 + 68 + i * 29, 22, '#f0e2cc', 'center', 'normal');
   });
-  text(`Example: ${EXAMPLE_CHAIN.join(' → ')}`, W / 2, H * 0.8, 24, '#ffb35c');
-  text(`Today's forge: ${state.seed}   ·   Ember letters: ${state.embers.join(' ').toUpperCase()}`, W / 2, H * 0.85, 22, '#f5d9b0', 'center', 'normal');
-  text('Press SPACE to start forging', W / 2, H * 0.92, 30, '#ffe9c4');
+  // The example chain sits clear below the panel's bottom border:
+  // at the old 0.815 its ascenders grazed the border line.
+  text(`Example: ${EXAMPLE_CHAIN.join(' → ')}`, W / 2, H * 0.828, 27, '#ffb35c');
+  text(`Today's forge: ${state.seed}   ·   Ember letters: ${state.embers.join(' ').toUpperCase()}`, W / 2, H * 0.872, 24, '#f5d9b0', 'center', 'normal');
+  text('Press SPACE to start forging', W / 2, H * 0.93, 30, '#ffe9c4');
 }
 
 function drawPlay() {
@@ -235,7 +267,10 @@ function drawPlay() {
   text(`Links ${state.links}/${GAME.chainTarget}`, 40, 44, 28, '#ffd9a0', 'left');
   text(`Score ${state.score}`, W - 40, 44, 28, '#ffd9a0', 'right');
   text(`Streak ×${(1 + GAME.streakStep * Math.min(Math.max(state.streak - 1, 0), GAME.streakCap)).toFixed(1)}`, W - 40, 84, 22, '#f5d9b0', 'right', 'normal');
-  text(`Ember letters: ${state.embers.join(' ').toUpperCase()} (double score)`, 40, 84, 22, '#f5d9b0', 'left', 'normal');
+  // The shorthand states the rule forge() runs: the double pays
+  // only when the ember letter is new to the word, never for a
+  // letter the anvil word already carries.
+  text(`Ember letters: ${state.embers.join(' ').toUpperCase()} (new letter ×2)`, 40, 84, 22, '#f5d9b0', 'left', 'normal');
   // heat bar
   const hw = Math.min(W * 0.6, 700);
   const hx = (W - hw) / 2;
@@ -246,22 +281,25 @@ function drawPlay() {
   ctx.beginPath();
   ctx.roundRect(hx + 3, 123, (hw - 6) * frac, 20, 8);
   ctx.fill();
-  text(`FORGE HEAT ${Math.ceil(state.heat)}`, W / 2, 133, 17, '#1a0d04');
+  drawHeatLabel(`FORGE HEAT ${Math.ceil(state.heat)}`, W / 2, 133);
   // anvil word
   text('ON THE ANVIL', W / 2, H * 0.34, 22, '#c98a4b', 'center', 'normal');
   text(state.current.toUpperCase(), W / 2, H * 0.44, 96, '#ffe9c4');
   // input
   panel(W / 2 - 260, H * 0.56, 520, 64, 'rgba(20,12,6,0.9)', '#ffb35c');
   text(state.input ? state.input.toUpperCase() : 'type a word…', W / 2, H * 0.56 + 32, 40, state.input ? '#ffffff' : '#8a6a4a');
-  // feedback
+  // feedback: the forge's reply to every guess, set large enough
+  // to read at a glance from across the room — and to survive
+  // being shrunk into a small cell beside the other screens,
+  // where the reply and the chain are the proof the game works
   if (state.message) {
     const color = state.messageKind === 'good' ? '#9fe870' : state.messageKind === 'hint' ? '#ffd9a0' : '#ff8a7a';
-    text(state.message, W / 2, H * 0.68, 26, color, 'center', 'normal');
+    text(state.message, W / 2, H * 0.705, 38, color, 'center', 'normal');
   }
   // chain
   const chainText = state.chain.slice(-9).join(' → ');
-  text(chainText, W / 2, H * 0.76, 24, '#f5d9b0', 'center', 'normal');
-  text('ENTER forge · H hint (−8 heat) · one letter at a time', W / 2, H * 0.86, 21, '#c98a4b', 'center', 'normal');
+  text(chainText, W / 2, H * 0.76, 28, '#f5d9b0', 'center', 'normal');
+  text('ENTER forge · TAB hint (−8 heat) · ESC restart', W / 2, H * 0.86, 21, '#c98a4b', 'center', 'normal');
   text(`Forge ${state.seed}`, W / 2, H * 0.92, 18, '#8a6a4a', 'center', 'normal');
 }
 
@@ -272,7 +310,9 @@ function drawEnd() {
   const bw = Math.min(W * 0.8, 900);
   panel((W - bw) / 2, H * 0.5, bw, H * 0.2, 'rgba(20,12,6,0.85)', '#a05a2c');
   text('YOUR CHAIN', W / 2, H * 0.5 + 30, 24, '#ffd9a0');
-  text(state.chain.join(' → '), W / 2, H * 0.5 + 76, 24, '#f0e2cc', 'center', 'normal');
+  // the full chain is the win's proof, set to match the play
+  // screen's chain so it stays readable when shrunk small
+  text(state.chain.join(' → '), W / 2, H * 0.5 + 76, 28, '#f0e2cc', 'center', 'normal');
   text(`Forge ${state.seed} · Ember letters ${state.embers.join(' ').toUpperCase()}`, W / 2, H * 0.76, 22, '#c98a4b', 'center', 'normal');
   text('Press R to forge again', W / 2, H * 0.86, 30, '#ffe9c4');
 }

@@ -16,7 +16,7 @@ export const GAME = {
   heatInvalid: 4, // heat lost on a rejected attempt
   heatHint: 8, // heat a hint costs
   // Score: letter values of the forged word, streak multiplier,
-  // and ember letters (three a day) double the word they touch.
+  // and ember letters (three a day) double a word that newly uses them.
   streakStep: 0.1, // +10% per unbroken streak link, capped below
   streakCap: 10,
   emberMultiplier: 2,
@@ -55,8 +55,8 @@ export const HOW_TO_PLAY = [
   'Every forged word is one link. Forge 8 links to win.',
   'The forge cools every second. Forged words stoke the heat;',
   'rare letters (J Q X Z K) stoke it hotter and score more.',
-  'Three ember letters a day double any word that uses them.',
+  'Three ember letters a day double a word that newly uses them.',
   'An unbroken streak raises your multiplier. A wrong word',
   'costs heat and breaks the streak — read the forge\'s reply.',
-  'Stuck? Press H for a hint (−8 heat). Type, then ENTER to forge.',
+  'Type a word, ENTER forges. TAB hints (−8 heat), ESC restarts.',
 ];
